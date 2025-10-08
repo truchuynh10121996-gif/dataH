@@ -186,12 +186,19 @@ if uploaded_file is not None:
                     
                     Hãy ưu tiên phân tích Tốc độ tăng trưởng, thay đổi Tỷ trọng và các Chỉ số tài chính được tính.
                     """
+                    
+                    # *********** PHẦN SỬA LỖI: Chuyển system_instruction vào config ***********
+                    config = genai.types.GenerateContentConfig(
+                        system_instruction=system_prompt
+                    )
 
                     # Khởi tạo hoặc cập nhật Chat Session
                     st.session_state.chat_session = client.chats.create(
                         model='gemini-2.5-flash',
-                        system_instruction=system_prompt
+                        config=config # Truyền config vào đây thay vì system_instruction trực tiếp
                     )
+                    # *********** PHẦN SỬA LỖI KẾT THÚC ***********
+
                     # Reset lịch sử tin nhắn
                     st.session_state.messages = [] 
                     st.success("Dữ liệu đã sẵn sàng! **Bạn có thể bắt đầu trò chuyện** với Gemini AI ở khung chat bên dưới.")
@@ -199,7 +206,8 @@ if uploaded_file is not None:
                 except APIError as e:
                     st.error(f"Lỗi kết nối Gemini API: Vui lòng kiểm tra Khóa API. Chi tiết lỗi: {e}")
                 except Exception as e:
-                    st.error(f"Đã xảy ra lỗi không xác định khi khởi tạo Chat: {e}")
+                    # Ghi nhận lỗi cụ thể để debug
+                    st.error(f"Đã xảy ra lỗi không xác định khi khởi tạo Chat: {type(e).__name__}: {e}")
             else:
                 st.error("Lỗi: Không tìm thấy Khóa API. Vui lòng cấu hình Khóa 'GEMINI_API_KEY' trong Streamlit Secrets để sử dụng tính năng Chat.")
 
